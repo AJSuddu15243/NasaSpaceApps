@@ -1,0 +1,35 @@
+/* Holographic survey: lifts off the Moon, slides to centre stage and rotates upright. */
+.holo-stage{position:absolute;inset:0;display:grid;grid-template-rows:auto 1fr auto;color:#dfffea;pointer-events:none;transform-origin:50% 70%;
+  animation:holo-rise 1.05s .55s both cubic-bezier(.2,.8,.2,1)}
+.holo-stage>*{pointer-events:auto}
+.holo-frame{position:absolute;inset:6px;pointer-events:none}
+.holo-frame i{position:absolute;width:22px;height:22px;border:1px solid #9bf5bc;opacity:.7}
+.holo-frame i:nth-child(1){left:0;top:0;border-right:0;border-bottom:0}
+.holo-frame i:nth-child(2){right:0;top:0;border-left:0;border-bottom:0}
+.holo-frame i:nth-child(3){left:0;bottom:0;border-right:0;border-top:0}
+.holo-frame i:nth-child(4){right:0;bottom:0;border-left:0;border-top:0}
+.holo-title{padding:20px 26px 0;display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 14px}
+.holo-eyebrow{flex-basis:100%;font:9px var(--font-data);letter-spacing:.22em;color:#7fdca4}
+.holo-title h2{font-size:clamp(20px,2vw,30px);font-weight:420;letter-spacing:-.02em;text-shadow:0 0 24px #47ff9a55}
+.holo-status{font:9px var(--font-data);letter-spacing:.14em;padding:3px 7px;border:1px solid currentColor;border-radius:3px}
+.holo-status-real{color:#9bf5bc}.holo-status-proxy{color:#e9d27a}.holo-status-preview{color:#8fd3ff}
+.holo-canvas{position:relative;min-height:0}
+.dot-field-canvas{position:absolute!important;inset:0}
+.holo-canvas::after{content:'';position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,#9bf5bc08 0 1px,transparent 1px 3px);mix-blend-mode:screen}
+.holo-loading{position:absolute;inset:0;display:grid;place-items:center;font:11px var(--font-data);color:#9bf5bc;text-align:center;padding:24px}
+.holo-area-label{position:absolute;left:0;top:0;pointer-events:none;display:flex;align-items:center;gap:6px;margin:-34px 0 0 -14px;font:10px var(--font-data);color:#dfffea;white-space:nowrap;text-shadow:0 0 8px #000}
+.holo-area-label b{display:grid;place-items:center;width:20px;height:20px;border-radius:50%;background:#9bf5bc;color:#04140b;font-weight:600;box-shadow:0 0 14px #9bf5bc}
+.holo-footer{padding:0 26px 18px;display:grid;gap:8px}
+.holo-legend{display:flex;align-items:center;gap:10px;font:10px var(--font-data);color:#b9e9cb;flex-wrap:wrap}
+.holo-legend>i{width:180px;height:6px;border-radius:3px;box-shadow:0 0 12px #9bf5bc33}
+.holo-legend em{font-style:normal;color:#8aa597;display:flex;align-items:center;gap:6px}
+.holo-excluded-dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:#29332f}
+.holo-probe{min-height:20px;display:flex;flex-wrap:wrap;gap:4px 14px;font:10px var(--font-data);color:#8fb9a0}
+.holo-probe b{color:#e9fff1;font-weight:500}
+.holo-probe span.is-active{color:#9bf5bc}
+@keyframes holo-rise{
+  0%{opacity:0;transform:perspective(1100px) translate(-6%,18%) rotateX(72deg) scale(.42);filter:blur(6px) brightness(2)}
+  45%{opacity:1;filter:blur(1px) brightness(1.4)}
+  100%{opacity:1;transform:none;filter:none}}
+@media(prefers-reduced-motion:reduce){.holo-stage{animation:none}}
+@media(max-width:700px){.holo-title{padding:12px 14px 0}.holo-footer{padding:0 14px 10px}.holo-legend>i{width:110px}}
