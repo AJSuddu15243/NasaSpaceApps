@@ -3,7 +3,7 @@ import type { DemoData } from '../data';
 import type { Scenario } from '../scenario';
 import type { Metrics } from '../../contracts/engine-api';
 import { bestValues, countdown, DEFAULT_THRESHOLDS, metricValue, siteStatus, type MetricKey } from '../../features/compare/metrics';
-import { parseCustomSite } from '../../features/sites/sites';
+import { formatCoordinates, parseCustomSite } from '../../features/sites/sites';
 import { ChevronRight } from 'lucide-react';
 import { Card, Badge } from '../ui';
 
@@ -25,7 +25,7 @@ export function ResultsPanel({ data, scenario, onCollapse }: { data: DemoData; s
   const results: SiteResult[] = scenario.sites.map(id => {
     const site = data.sites.find(item => item.id === id);
     const name = site?.name ?? customName(id);
-    if (!site) return { id, name, metrics: null, message: 'Custom coordinates are plotted in the view. Terrain metrics need a horizon mask, and none exists for this point yet.' };
+    if (!site || !data.masks.has(site.id)) return { id, name, metrics: null, message: 'Custom coordinates are plotted in the view. Terrain metrics need a horizon mask, and none exists for this point yet.' };
     try {
       return { id, name, metrics: site_metrics(data.masks.get(site.id)!, data.table, scenario.date, scenario.hours, MOCK_PARAMS), message: null };
     } catch (error) {
@@ -56,7 +56,7 @@ export function ResultsPanel({ data, scenario, onCollapse }: { data: DemoData; s
       const status = siteStatus(metrics, DEFAULT_THRESHOLDS);
       return <Card key={result.id} className="result-card"><div className="card-heading"><div><span className="result-index">SITE {String(index + 1).padStart(2, '0')}</span><h3>{result.name}</h3></div><Badge tone={statusTone[status.status]} title={status.reason}>{statusLabel[status.status]}</Badge></div>
         <div className="primary-reading"><span className="metric-label">Mean solar elevation</span><p className="primary-metric sun">{metrics.mean_sun_el_deg.toFixed(1)}<span>°</span></p></div>
-        <dl className="metrics">{rows.map(row => <Metric key={row.key} label={row.label} value={row.text(metrics)} tone={row.tone} fill={row.fill?.(metrics)} best={metricValue(metrics, row.key) === best[row.key]} />)}<Metric label="Temperature range" value={`${metrics.t_min_k}–${metrics.t_max_k} K`} tone="thermal"/></dl>
+        <dl className="metrics">{rows.map(row => <Metric key={row.key} label={row.label} value={row.text(metrics)} tone={row.tone} fill={row.fill?.(metrics)} best={computed.length > 1 && metricValue(metrics, row.key) === best[row.key]} />)}<Metric label="Temperature range" value={`${metrics.t_min_k}–${metrics.t_max_k} K`} tone="thermal"/></dl>
         <div className="event-countdowns"><span>Sunset in <b>{countdown(metrics.h_to_first_sunset)}</b></span><span>Earthset in <b>{countdown(metrics.h_to_first_earthset)}</b></span></div>
         <p className="card-reason">{status.reason}</p>
       </Card>;
@@ -71,5 +71,5 @@ function shortName(name: string): string {
 
 function customName(id: string): string {
   const custom = parseCustomSite(id);
-  return custom ? `${Math.abs(custom.lat).toFixed(2)}°S · ${custom.lon.toFixed(2)}°E` : id;
+  return custom ? formatCoordinates(custom.lat, custom.lon) : id;
 }

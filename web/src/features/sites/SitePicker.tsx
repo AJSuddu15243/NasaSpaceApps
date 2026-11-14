@@ -1,13 +1,13 @@
 import { useMemo, useState, type FormEvent } from 'react';
 import type { Site } from '../../contracts/sites';
-import { customSiteId, MAX_SELECTED_SITES, parseCustomSite, searchSites, validateCoordinates } from './sites';
+import { formatCoordinates, customSiteId, MAX_SELECTED_SITES, parseCustomSite, searchSites, validateCoordinates } from './sites';
 import './site-picker.css';
 
 const categoryLabel: Record<Site['category'], string> = {
   artemis3: 'Artemis III candidates', clps: 'CLPS regions', intl: 'International missions', apollo: 'Apollo references',
 };
 
-export function SitePicker({ sites, selected, onChange }: { sites: readonly Site[]; selected: readonly string[]; onChange: (ids: string[]) => void }) {
+export function SitePicker({ sites, selected, onChange, onInspect }: { sites: readonly Site[]; selected: readonly string[]; onChange: (ids: string[]) => void; onInspect?: (id: string) => void }) {
   const [query, setQuery] = useState('');
   const [customOpen, setCustomOpen] = useState(false);
   const [lat, setLat] = useState('');
@@ -38,7 +38,7 @@ export function SitePicker({ sites, selected, onChange }: { sites: readonly Site
     const site = sites.find(item => item.id === id);
     if (site) return site.name;
     const custom = parseCustomSite(id);
-    return custom ? `${Math.abs(custom.lat).toFixed(2)}°S · ${custom.lon.toFixed(2)}°E` : id;
+    return custom ? formatCoordinates(custom.lat, custom.lon) : id;
   };
 
   return <section className="site-picker" aria-labelledby="site-picker-heading">
@@ -47,10 +47,10 @@ export function SitePicker({ sites, selected, onChange }: { sites: readonly Site
     <label className="site-search"><span className="sr-only">Search sites</span><span aria-hidden="true">⌕</span><input type="search" value={query} onChange={event => setQuery(event.target.value)} placeholder="Search mission or region" /></label>
     <div className="site-catalogue">{matches.length === 0 ? <p className="site-empty">No sites match “{query}”.</p> : (Object.keys(categoryLabel) as Site['category'][]).map(category => {
       const options = matches.filter(site => site.category === category);
-      return options.length ? <fieldset key={category}><legend>{categoryLabel[category]} <span>{options.length}</span></legend>{options.map(site => <label className="site-row" key={site.id}><input type="checkbox" checked={selectedSet.has(site.id)} disabled={atLimit && !selectedSet.has(site.id)} onChange={() => toggle(site.id)} /><span className="site-marker" aria-hidden="true"/><span><strong>{site.name}</strong><small>{Math.abs(site.lat).toFixed(2)}°S · {site.lon.toFixed(2)}°E</small></span></label>)}</fieldset> : null;
+      return options.length ? <fieldset key={category}><legend>{categoryLabel[category]} <span>{options.length}</span></legend>{options.map(site => <div className="site-option" key={site.id}><label className="site-row"><input type="checkbox" checked={selectedSet.has(site.id)} disabled={atLimit && !selectedSet.has(site.id)} onChange={() => toggle(site.id)} /><span className="site-marker" aria-hidden="true"/><span><strong>{site.name}</strong><small>{formatCoordinates(site.lat, site.lon)}</small></span></label>{onInspect && <button type="button" className="inspect-site" onClick={() => onInspect(site.id)} aria-label={`Inspect ${site.name}`}>↗</button>}</div>)}</fieldset> : null;
     })}</div>
     <button type="button" className="custom-toggle" aria-expanded={customOpen} onClick={() => setCustomOpen(value => !value)}><span>＋</span> Custom coordinates <b>{customOpen ? 'Close' : 'Add'}</b></button>
     {customOpen && <form className="custom-site" onSubmit={addCustom} noValidate><label>Latitude (°)<input inputMode="decimal" value={lat} onChange={event => setLat(event.target.value)} placeholder="−85.000" /></label><label>Longitude (°)<input inputMode="decimal" value={lon} onChange={event => setLon(event.target.value)} placeholder="45.000" /></label><button type="submit" disabled={atLimit}>Add point</button></form>}
-    <p className="site-feedback" role="status" aria-live="polite">{feedback || (atLimit ? 'Four-site comparison limit reached.' : 'Select curated sites or add a south-pole coordinate.')}</p>
+    <p className="site-feedback" role="status" aria-live="polite">{feedback || (atLimit ? 'Four-site comparison limit reached.' : 'Select curated sites or inspect any lunar coordinate.')}</p>
   </section>;
 }
