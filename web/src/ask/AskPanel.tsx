@@ -1,8 +1,9 @@
-import { useMemo, useRef, useState } from 'react';
-import { BookOpen, RotateCcw, Sparkles, X } from 'lucide-react';
+import { useId, useMemo, useRef, useState } from 'react';
+import { BookOpen, GripHorizontal, RotateCcw, Sparkles, X } from 'lucide-react';
 import ActionSearchBar, { type CommandItem } from '../components/kokonutui/action-search-bar';
 import { askLunarAI, AskError } from './ask';
 import { useShell } from '../shell/store';
+import { usePanelDrag } from './usePanelDrag';
 import './ask.css';
 
 const SUGGESTIONS = [
@@ -19,6 +20,8 @@ const SUGGESTIONS = [
  */
 export function AskPanel({ context, onClose, onReplay }: { context: string; onClose: () => void; onReplay?: () => void }) {
   const { navigate } = useShell();
+  const { panelRef, style, handleProps } = usePanelDrag();
+  const moveHelp = useId();
   const [query, setQuery] = useState('');
   const [answer, setAnswer] = useState('');
   const [error, setError] = useState('');
@@ -57,11 +60,14 @@ export function AskPanel({ context, onClose, onReplay }: { context: string; onCl
     return ask(item.label);
   };
 
-  return <section className="hud ask-panel" aria-label="Solgaleo assistant">
+  return <section ref={panelRef} style={style} className="hud ask-panel" aria-label="Solgaleo assistant">
     <header className="ask-head">
-      <span className="ask-title"><Sparkles size={14} /> Solgaleo</span>
+      <button type="button" className="ask-drag-handle" aria-label="Move Solgaleo assistant" aria-describedby={moveHelp} {...handleProps}>
+        <span className="ask-title"><Sparkles size={14} /> Solgaleo</span><GripHorizontal size={16} aria-hidden="true" />
+      </button>
       <button type="button" aria-label="Close assistant" onClick={onClose}><X size={15} /></button>
     </header>
+    <span id={moveHelp} className="sr-only">Drag to move. Use arrow keys to reposition, Shift for larger steps, or Home to reset.</span>
     <p className="ask-context">Lunar copilot · knows what is on your screen — sites, date, view and telemetry.</p>
     <ActionSearchBar
       items={items}
